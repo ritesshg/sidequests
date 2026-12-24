@@ -1,0 +1,30 @@
+
+# Rust build artifacts
+/target/
+
+
+# IDEs and editors
+.idea/
+*.swp
+*.swo
+*~
+
+# Rust Analyzer
+rust-project.json
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# OS generated files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+*.bak
