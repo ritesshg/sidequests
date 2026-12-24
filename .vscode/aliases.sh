@@ -1,0 +1,5 @@
+alias ll='ls -lah'
+alias gs='git status'
+alias sq='cd /g/personal/sidequests'
+alias c='clear'
+alias diatom='cargo run --manifest-path diatom/Cargo.toml'
