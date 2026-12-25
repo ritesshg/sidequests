@@ -11,3 +11,4 @@ strip = true
 panic = "abort"
 
 [dependencies]
+image = "0.25.10"
