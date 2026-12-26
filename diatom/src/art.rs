@@ -54,8 +54,9 @@ pub fn create_ascii_art() -> Result<bool, ImageError> {
 
             // let ascii_index = lumen / 255.0 * available_ascii_chars; -> this only works with float
             let ascii_index = lumen * available_ascii_chars / 255;
+            let according_ascii_char = ascii_chars.get(ascii_index as usize).unwrap();
 
-            file.write_all(ascii_chars[ascii_index as usize].as_bytes())?
+            file.write_all(according_ascii_char.as_bytes())?
         }
         file.write_all("\n".as_bytes())?
     }
