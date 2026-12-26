@@ -1,4 +1,4 @@
-use image::{ImageError, ImageReader};
+use image::{ImageError, ImageReader, imageops::FilterType};
 use std::{
     env,
     fs::{self, OpenOptions},
@@ -8,16 +8,31 @@ use std::{
 
 pub fn create_ascii_art() -> Result<bool, ImageError> {
     const TEST_FILE_NAME: &str = "testdata/eremika.png";
-    let ascii_chars: Vec<&str> = vec!["`", "'", ".", ",", "~", "#", "@", "M"];
-    // let ascii_chars: Vec<&str> = vec![".", "-", "=", "+", "*", "x", "#", "$", "&", "X", "@"];
+    const DOWNSCALE_TEST_FILE_NAME: &str = "testdata/eremika__.png";
+    // const TEST_FILE_NAME: &str = "testdata/eremika__.png";
+    let ascii_chars = vec!["`", "'", ".", ",", "~", "#", "@", "M"];
+    // ascii_chars.reverse(); // taking dark mode into account
 
     let pwd = match env::var("PWD") {
         Ok(value) => value,
         Err(_) => panic!("couldn't find env variable PWD"),
     };
-    let img_path = PathBuf::from(format!("{pwd}/{TEST_FILE_NAME}"));
+    // let img_path = PathBuf::from(format!("{pwd}/{TEST_FILE_NAME}"));
+    // let img_path = Path::new(&pwd).join(TEST_FILE_NAME);
 
-    // println!("PWD: {:#?}, path: {:#?}", pwd, img_path);
+    const RUN_DOWNSCALE_CODE: bool = false;
+    const USE_DOWNSCALE_IMAGE: bool = true;
+
+    let img_path = PathBuf::from(format!(
+        "{pwd}/{}",
+        if USE_DOWNSCALE_IMAGE && !RUN_DOWNSCALE_CODE {
+            DOWNSCALE_TEST_FILE_NAME
+        } else {
+            TEST_FILE_NAME
+        }
+    ));
+
+    println!("PWD: {:#?}, path: {:#?}", pwd, img_path);
     // return Ok(true);
 
     let img = ImageReader::open(img_path)
@@ -25,16 +40,41 @@ pub fn create_ascii_art() -> Result<bool, ImageError> {
         .decode()
         .expect("something went wrong decoding the image");
 
+    let (w, h) = (img.width(), img.height());
     println!(
         "total pixels: {} & total raw data length: {}",
-        img.height() * img.width(),
+        w * h,
         img.as_bytes().len()
     );
 
+    if RUN_DOWNSCALE_CODE {
+        let downscale_width = 8;
+        let downscale_height = 12; // downscale_width * 1.5
+
+        let new_w = w / downscale_width;
+        let new_h = h / downscale_height;
+
+        println!("original width: {w}, height: {h}");
+        println!("expected width: {new_w}, height: {new_h}");
+
+        // let downscaled_image = img.resize(new_w, new_h, FilterType::Lanczos3);
+        let downscaled_image = img.resize_exact(new_w, new_h, FilterType::Triangle);
+        // let downscaled_image = img.resize_to_fill(new_w, new_h, FilterType::Triangle);
+        println!(
+            "downscaled width: {:#?}, height: {:#?}",
+            downscaled_image.width(),
+            downscaled_image.height()
+        );
+        downscaled_image
+            .save(format!("{pwd}/{DOWNSCALE_TEST_FILE_NAME}"))
+            .unwrap();
+
+        return Ok(true);
+    }
+
     // let gray = img.grayscale();
     let gray = img.to_luma8();
-    let (w, h) = gray.dimensions();
-    println!("width {:?}, height: {:?}", w, h);
+    println!("width {:?} & height: {:?}", w, h);
 
     let logfile = "output52.log";
     let file_path = PathBuf::from(format!("{pwd}/testdata/{logfile}"));
@@ -48,6 +88,7 @@ pub fn create_ascii_art() -> Result<bool, ImageError> {
 
     let available_ascii_chars = (ascii_chars.len() - 1) as u16;
 
+    // ascii rendering nested loop
     for y in 0..(h - 1) {
         for x in 0..(w - 1) {
             let lumen = gray.get_pixel(x, y).0[0] as u16;
