@@ -7,11 +7,12 @@ use std::{
 };
 
 pub fn create_ascii_art() -> Result<bool, ImageError> {
+    let ascii_chars = vec!["`", "'", ".", ",", "~", "#", "@", "M"];
+    // ascii_chars.reverse(); // takes dark mode into account
+
     const TEST_FILE_NAME: &str = "testdata/eremika.png";
     const DOWNSCALE_TEST_FILE_NAME: &str = "testdata/eremika__.png";
     // const TEST_FILE_NAME: &str = "testdata/eremika__.png";
-    let ascii_chars = vec!["`", "'", ".", ",", "~", "#", "@", "M"];
-    // ascii_chars.reverse(); // taking dark mode into account
 
     let pwd = match env::var("PWD") {
         Ok(value) => value,
