@@ -1,24 +1,26 @@
+use image::{ImageError, ImageReader};
 use std::{
+    env,
     fs::{self, OpenOptions},
     io::Write,
     path::PathBuf,
 };
 
-use image::{DynamicImage, ImageError, ImageReader};
-
-// use crate::ASCII_CHARS;
-
-// use crate::ASCII_CHARS;
-
-pub fn bruh() -> Result<bool, ImageError> {
+pub fn create_ascii_art() -> Result<bool, ImageError> {
+    const TEST_FILE_NAME: &str = "testdata/eremika.png";
     let ascii_chars: Vec<&str> = vec!["`", "'", ".", ",", "~", "#", "@", "M"];
     // let ascii_chars: Vec<&str> = vec![".", "-", "=", "+", "*", "x", "#", "$", "&", "X", "@"];
 
-    let path = r"G:\personal\sidequests\diatom\testdata\eremika.png";
-    let path_ = PathBuf::from(path);
-    // let image = image::open(path).unwrap();
-    // image.grayscale()
-    let img = ImageReader::open(path_)
+    let pwd = match env::var("PWD") {
+        Ok(value) => value,
+        Err(_) => panic!("couldn't find env variable PWD"),
+    };
+    let img_path = PathBuf::from(format!("{pwd}/{TEST_FILE_NAME}"));
+
+    // println!("PWD: {:#?}, path: {:#?}", pwd, img_path);
+    // return Ok(true);
+
+    let img = ImageReader::open(img_path)
         .expect("Couldn't open image")
         .decode()
         .expect("something went wrong decoding the image");
@@ -34,8 +36,11 @@ pub fn bruh() -> Result<bool, ImageError> {
     let (w, h) = gray.dimensions();
     println!("width {:?}, height: {:?}", w, h);
 
-    let file_path = r"G:\personal\sidequests\diatom\testdata\output5.log";
-    fs::write(file_path, "")?;
+    let logfile = "output52.log";
+    let file_path = PathBuf::from(format!("{pwd}/testdata/{logfile}"));
+
+    // cleans up existing content
+    fs::write(&file_path, "")?;
     let mut file = OpenOptions::new()
         .append(true)
         .create(true)
@@ -49,25 +54,11 @@ pub fn bruh() -> Result<bool, ImageError> {
 
             // let ascii_index = lumen / 255.0 * available_ascii_chars; -> this only works with float
             let ascii_index = lumen * available_ascii_chars / 255;
-            // file.write_all(format!("{:#?}, {:#?}, _{:#?}_\n", x, y, px).as_bytes())?
 
             file.write_all(ascii_chars[ascii_index as usize].as_bytes())?
         }
         file.write_all("\n".as_bytes())?
     }
 
-    // for (x, y, px) in gray.enumerate_pixels() {
-    //     file.write_all(format!("{:#?}, {:#?}, _{:#?}_\n", x, y, px).as_bytes())?;
-    // }
-
     return Ok(true);
-}
-
-fn _log_output(img: &DynamicImage, logfile_name: &str) -> Result<(), ImageError> {
-    let path = PathBuf::from(format!(
-        r"G:\personal\sidequests\diatom\testdata\{}",
-        logfile_name
-    ));
-    fs::write(&path, format!("image details: \n{:#?}", img))?;
-    return Ok(());
 }

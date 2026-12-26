@@ -1,8 +1,8 @@
 // #[allow(dead_code)]
 
-use crate::ascii_art::bruh;
+use crate::art::create_ascii_art;
 
-mod ascii_art;
+mod art;
 
 // cargo run --manifest-path diatom/Cargo.toml
 fn main() {
@@ -10,7 +10,7 @@ fn main() {
     let _x: i8 = 2;
     println!("diatom here");
 
-    match bruh() {
+    match create_ascii_art() {
         Ok(b) => println!("Success {}", b),
         Err(e) => eprintln!("{}", e),
     }
