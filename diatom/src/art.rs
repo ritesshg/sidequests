@@ -89,8 +89,8 @@ pub fn create_ascii_art() -> Result<bool, ImageError> {
     let available_ascii_chars = (ascii_chars.len() - 1) as u16;
 
     // ascii rendering nested loop
-    for y in 0..(h - 1) {
-        for x in 0..(w - 1) {
+    for y in 0..h {
+        for x in 0..w {
             let lumen = gray.get_pixel(x, y).0[0] as u16;
 
             // let ascii_index = lumen / 255.0 * available_ascii_chars; -> this only works with float
