@@ -7,7 +7,7 @@ use std::{
 };
 
 pub fn create_ascii_art() -> Result<bool, ImageError> {
-    let ascii_chars = vec!["`", "'", ".", ",", "~", "#", "@", "M"];
+    let ascii_chars = vec!["`", "'", ".", ",", "~", "#", "■", "@", "R"];
     // ascii_chars.reverse(); // takes dark mode into account
 
     const TEST_FILE_NAME: &str = "testdata/eremika.png";
