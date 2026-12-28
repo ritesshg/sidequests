@@ -1,3 +1,4 @@
+use crate::util::srgb_to_linear;
 use image::{ImageError, ImageReader, imageops::FilterType};
 use std::{
     env,
@@ -7,7 +8,8 @@ use std::{
 };
 
 pub fn create_ascii_art() -> Result<bool, ImageError> {
-    let ascii_chars = vec!["`", "'", ".", ",", "~", "#", "■", "@", "R"];
+    // let ascii_chars = vec!["`", "'", ".", ",", "~", "#", "■", "@", "R"];
+    let ascii_chars = vec![" ", ".", ";", "c", "o", "P", "O", "?", "@", "■"];
     // ascii_chars.reverse(); // takes dark mode into account
 
     const TEST_FILE_NAME: &str = "testdata/eremika.png";
@@ -93,9 +95,11 @@ pub fn create_ascii_art() -> Result<bool, ImageError> {
     for y in 0..h {
         for x in 0..w {
             let lumen = gray.get_pixel(x, y).0[0] as u16;
+            let lum = srgb_to_linear(lumen);
 
             // let ascii_index = lumen / 255.0 * available_ascii_chars; -> this only works with float
-            let ascii_index = lumen * available_ascii_chars / 255;
+            // let ascii_index = lumen * available_ascii_chars / 255;
+            let ascii_index = ((lum * 10.0) as u16).min(available_ascii_chars);
             let according_ascii_char = ascii_chars.get(ascii_index as usize).unwrap();
 
             file.write_all(according_ascii_char.as_bytes())?
