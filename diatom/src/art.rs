@@ -1,10 +1,8 @@
 use crate::Diatom;
-use image::{DynamicImage, ImageError, ImageReader, imageops::FilterType};
-use std::{
-    fs::{self, OpenOptions},
-    io::Write,
-    path::PathBuf,
+use image::{
+    DynamicImage, GenericImageView, ImageError, ImageReader, imageops::FilterType,
 };
+use std::{fs::OpenOptions, io::Write, path::PathBuf};
 
 impl Diatom {
     pub fn init(&mut self) {
@@ -12,6 +10,14 @@ impl Diatom {
             .expect("Error resolving pwd")
             .to_string_lossy()
             .to_string();
+
+        (self.downscale_width, self.downscale_height) = self
+            .downscale_dimension
+            .split_once("x")
+            .and_then(|(w, h)| {
+                Some((w.trim().parse::<u8>().ok()?, h.trim().parse::<u8>().ok()?))
+            })
+            .expect("invalid pair");
     }
 
     fn downscale_image(
@@ -20,11 +26,11 @@ impl Diatom {
         h: u32,
         img: DynamicImage,
     ) -> Result<DynamicImage, ImageError> {
-        let downscale_width = 8;
-        let downscale_height = 12; // downscale_width * 1.5
+        // let downscale_width = 8;
+        // let downscale_height = 12; // downscale_width * 1.5
 
-        let new_w = w / downscale_width;
-        let new_h = h / downscale_height;
+        let new_w = w / (self.downscale_width as u32);
+        let new_h = h / (self.downscale_height as u32);
 
         self.log(|| {
             println!("original width: {w}, height: {h}");
@@ -39,7 +45,7 @@ impl Diatom {
     }
 
     pub fn create_ascii_art(&self) -> Result<String, ImageError> {
-        // let ascii_chars = vec!["`", "'", ".", ",", "~", "#", "■", "@", "R"];
+        // let ascii_chars = vec![" ", "`", "'", ".", ",", "~", "#", "@", "■"];
         let ascii_chars = vec![" ", ".", ";", "c", "o", "P", "O", "?", "@", "■"];
         // ascii_chars.reverse(); // takes dark mode into account
 
@@ -68,19 +74,18 @@ impl Diatom {
         });
 
         let downscaled_image = self.downscale_image(w, h, img)?;
-        w = downscaled_image.width();
-        h = downscaled_image.height();
+        (w, h) = downscaled_image.dimensions();
 
         let gray = downscaled_image.to_luma8();
         self.log(|| {
             println!("downscaled width {:?}, height: {:?}\n", w, h);
         });
 
-        let logfile = "output4.log";
+        let logfile = "output6.log";
         let file_path = &PathBuf::from(format!("{}/testdata/{logfile}", self.pwd));
 
         // cleans up existing content
-        fs::write(&file_path, "")?;
+        std::fs::write(&file_path, "")?;
         let mut file = OpenOptions::new()
             .append(true)
             .create(true)
@@ -97,7 +102,8 @@ impl Diatom {
                 // let ascii_index = lumen / 255.0 * available_ascii_chars; -> this only works with float
                 // let ascii_index = lumen * available_ascii_chars / 255;
                 let ascii_index = ((lum * 10.0) as u16).min(available_ascii_chars);
-                let according_ascii_char = ascii_chars.get(ascii_index as usize).unwrap();
+                let according_ascii_char =
+                    ascii_chars.get(ascii_index as usize).unwrap();
 
                 file.write_all(according_ascii_char.as_bytes())?
             }
