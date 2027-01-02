@@ -5,7 +5,6 @@ edition = "2024"
 license = "MIT"
 readme = "README.md"
 authors = ["Ritesh Ghosh <101876769+ritesshg@users.noreply.github.com>"]
-homepage = "https://lib.rs/diatom"
 repository = "https://github.com/ritesshg/sidequests/tree/main/diatom"
 description = "CLI to convert images into ASCII art"
 keywords = ["ascii-art", "image", "cli", "terminal", "converter"]

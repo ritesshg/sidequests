@@ -10,7 +10,7 @@ const DEFAULT_DOWNSCALE_DIMENSION: &str = "8x12";
 
 #[derive(Parser, Debug)]
 #[command(version,
-    about = "A CLI that converts images or videos to ascii art",
+    about = "A CLI that converts images or videos to ASCII art",
     long_about = None
 )]
 struct Diatom {
@@ -34,7 +34,7 @@ struct Diatom {
 }
 
 // cargo run --manifest-path diatom/Cargo.toml
-// cargo run -- --help
+// cargo run -- -h
 // cargo run -- -v -f 'testdata/eremika.png' -d 8x12
 fn main() {
     let mut diatom = Diatom::parse();
