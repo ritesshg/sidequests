@@ -2,7 +2,11 @@ use crate::Diatom;
 use image::{
     DynamicImage, GenericImageView, ImageError, ImageReader, imageops::FilterType,
 };
-use std::{fs::OpenOptions, io::Write, path::PathBuf};
+use std::{
+    fs::OpenOptions,
+    io::Write,
+    path::{MAIN_SEPARATOR_STR, PathBuf},
+};
 
 impl Diatom {
     fn downscale_image(
@@ -32,7 +36,7 @@ impl Diatom {
     pub fn create_ascii_art(&self) -> Result<String, ImageError> {
         // let ascii_chars = vec![" ", "`", "'", ".", ",", "~", "#", "@", "■"];
         let ascii_chars = vec![" ", ".", ";", "c", "o", "P", "O", "?", "@", "■"];
-        // ascii_chars.reverse(); // takes dark mode into account
+        // ascii_chars.reverse(); // takes light mode into account
 
         // let img_path = PathBuf::from(format!("{pwd}/{}", self.file_path));
         let img_path = self
@@ -67,7 +71,10 @@ impl Diatom {
         });
 
         let logfile = "output6.log";
-        let file_path = &PathBuf::from(format!("{}/testdata/{logfile}", self.pwd));
+        let file_path = &PathBuf::from(format!(
+            "{}{MAIN_SEPARATOR_STR}testdata{MAIN_SEPARATOR_STR}{logfile}",
+            self.pwd
+        ));
 
         // cleans up existing content
         std::fs::write(&file_path, "")?;
@@ -78,7 +85,7 @@ impl Diatom {
 
         let available_ascii_chars = (ascii_chars.len() - 1) as u16;
 
-        // ascii rendering nested loop
+        // nested loop for ascii rendering
         for y in 0..h {
             for x in 0..w {
                 let lumen = gray.get_pixel(x, y).0[0] as u16;
