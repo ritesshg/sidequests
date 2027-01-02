@@ -33,22 +33,41 @@ struct Diatom {
     downscale_height: u8,
 }
 
+impl Diatom {
+    fn init() -> Self {
+        // parse cli arguments
+        let mut diatom = Diatom::parse();
+
+        diatom.pwd = std::env::current_dir()
+            .expect("Error resolving pwd")
+            .to_string_lossy()
+            .to_string();
+
+        (diatom.downscale_width, diatom.downscale_height) = diatom
+            .downscale_dimension
+            .split_once("x")
+            .and_then(|(w, h)| {
+                Some((w.trim().parse::<u8>().ok()?, h.trim().parse::<u8>().ok()?))
+            })
+            .expect("invalid pair");
+
+        return diatom;
+    }
+}
+
 // cargo run --manifest-path diatom/Cargo.toml
 // cargo run -- -h
 // cargo run -- -v -f 'testdata/eremika.png' -d 8x12
 fn main() {
-    let mut diatom = Diatom::parse();
-    diatom.init();
-
+    let diatom = Diatom::init();
     // println!("{:#?}", diatom);
 
     match diatom.create_ascii_art() {
         Ok(output_file_path) => {
             println!("Success, file at {output_file_path}");
-            // diatom.log(|| {
-            //     println!("Success, file at {output_file_path}");
-            // });
         }
-        Err(e) => eprintln!("{}", e),
+        Err(e) => {
+            eprintln!("{}", e);
+        }
     }
 }

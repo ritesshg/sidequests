@@ -5,21 +5,6 @@ use image::{
 use std::{fs::OpenOptions, io::Write, path::PathBuf};
 
 impl Diatom {
-    pub fn init(&mut self) {
-        self.pwd = std::env::current_dir()
-            .expect("Error resolving pwd")
-            .to_string_lossy()
-            .to_string();
-
-        (self.downscale_width, self.downscale_height) = self
-            .downscale_dimension
-            .split_once("x")
-            .and_then(|(w, h)| {
-                Some((w.trim().parse::<u8>().ok()?, h.trim().parse::<u8>().ok()?))
-            })
-            .expect("invalid pair");
-    }
-
     fn downscale_image(
         &self,
         w: u32,
